@@ -1,7 +1,6 @@
-// js/store.js — Unified state management
+// js/store.js — Unified state management for SSC Chakravyuh
 
-const KEY = 'career_os_v2';
-const OLD_KEY = 'samar_roadmap_v1';
+const KEY = 'ssc_chakravyuh_v1';
 
 const DEFAULT_STATE = {
   checked: {},       // { taskId: true }
@@ -12,16 +11,16 @@ const DEFAULT_STATE = {
   longestStreak: 0,
   lastActiveDate: null,
   badges: [],        // ['badge_id', ...]
-  internships: [],
-  interviews: [],
-  leetcodeCount: 0,
-  leetcodeLog: [],   // [{ date, count, note }]
+  mockScores: [],    // [{ date, tier, score, total, timeTaken, weakSubjects[] }]
+  currentAffairsLog: {}, // { 'YYYY-MM-DD': true }
+  subjectGoals: { quant: 80, reasoning: 85, english: 75, ga: 70, computer: 90 },
+  examDate: '2026-09-15',
   notes: {},         // { taskId: 'note text' }
   theme: 'dark',
   xpHistory: [],     // [{ week: 'YYYY-Www', xp: N }]
   weeklyLog: {},     // { 'YYYY-Www': N } task count per week
-  version: 2,
-  dailyGoal: 3
+  version: 1,
+  dailyGoal: 4
 };
 
 let _state = null;
@@ -30,13 +29,6 @@ function _load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw) };
-    // Migrate from old key
-    const old = localStorage.getItem(OLD_KEY);
-    if (old) {
-      const oldChecked = JSON.parse(old);
-      console.log('[Store] Migrating from old key, tasks:', Object.keys(oldChecked).length);
-      return { ...DEFAULT_STATE, checked: oldChecked };
-    }
   } catch (e) { console.warn('[Store] Load error:', e); }
   return { ...DEFAULT_STATE };
 }
@@ -98,9 +90,9 @@ function _checkStreak() {
   const today = _today();
   const last = _state.lastActiveDate;
   if (!last) return;
-  if (last === today) return; // already active today
-  if (last === _yesterday()) return; // streak intact, just not checked in today yet
-  // Missed a day - reset streak
+  if (last === today) return; 
+  if (last === _yesterday()) return; 
+  // Missed a day
   _state.streak = 0;
   _save();
 }
@@ -113,7 +105,7 @@ function _updateStreak(today) {
   } else if (!last) {
     _state.streak = 1;
   } else {
-    _state.streak = 1; // broken, restart
+    _state.streak = 1; 
   }
   _state.lastActiveDate = today;
   if (_state.streak > _state.longestStreak)
@@ -122,13 +114,13 @@ function _updateStreak(today) {
 
 // ── Level system ──
 const LEVELS = [
-  { level:1,  xp:0,    title:'Novice' },
-  { level:2,  xp:200,  title:'Apprentice' },
-  { level:3,  xp:600,  title:'Builder' },
-  { level:4,  xp:1400, title:'Engineer' },
-  { level:5,  xp:3000, title:'Architect' },
-  { level:6,  xp:6000, title:'Master' },
-  { level:7,  xp:10000,title:'Legend' },
+  { level: 1, xp: 0,     title: 'Aspirant' },
+  { level: 2, xp: 200,   title: 'Applicant' },
+  { level: 3, xp: 600,   title: 'Qualifier' },
+  { level: 4, xp: 1400,  title: 'Contender' },
+  { level: 5, xp: 3000,  title: 'Selector' },
+  { level: 6, xp: 6000,  title: 'Officer' },
+  { level: 7, xp: 10000, title: 'Topper' },
 ];
 
 function _checkLevelUp() {
@@ -162,7 +154,7 @@ function _weekKey(dateStr) {
   const d = new Date(dateStr);
   const jan1 = new Date(d.getFullYear(), 0, 1);
   const week = Math.ceil(((d - jan1) / 86400000 + jan1.getDay() + 1) / 7);
-  return `${d.getFullYear()}-W${String(week).padStart(2,'0')}`;
+  return `${d.getFullYear()}-W${String(week).padStart(2, '0')}`;
 }
 
 function _updateWeeklyLog(today) {
@@ -182,44 +174,69 @@ export function getWeeklyData(weeks = 12) {
 
 export function getDailyLog() { return _state.dailyLog; }
 
-// ── Internships ──
-export function addInternship(data) {
-  const entry = { id: Date.now(), ...data, createdAt: _today() };
-  _state.internships.push(entry);
-  _save(); _emit('change');
-  return entry;
-}
-export function updateInternship(id, data) {
-  const idx = _state.internships.findIndex(x => x.id === id);
-  if (idx > -1) { _state.internships[idx] = { ..._state.internships[idx], ...data }; _save(); _emit('change'); }
-}
-export function deleteInternship(id) {
-  _state.internships = _state.internships.filter(x => x.id !== id);
-  _save(); _emit('change');
-}
-
-// ── Interview log ──
-export function addInterview(data) {
+// ── Mock Scores ──
+export function addMockScore(data) {
   const entry = { id: Date.now(), ...data, date: _today() };
-  _state.interviews.push(entry);
+  _state.mockScores.push(entry);
   _save(); _emit('change');
   return entry;
 }
-export function deleteInterview(id) {
-  _state.interviews = _state.interviews.filter(x => x.id !== id);
+
+export function deleteMockScore(id) {
+  _state.mockScores = _state.mockScores.filter(x => x.id !== id);
   _save(); _emit('change');
 }
 
-// ── LeetCode ──
-export function setLeetcodeCount(n, note = '') {
-  const delta = n - (_state.leetcodeCount || 0);
-  _state.leetcodeCount = n;
-  _state.leetcodeLog.push({ 
-    date: _today(), 
-    count: n, 
-    delta,
-    note: note || '' 
-  });
+export function getBestMockScore(tier) {
+  const filtered = _state.mockScores.filter(s => s.tier === tier);
+  if (!filtered.length) return null;
+  return Math.max(...filtered.map(s => s.score));
+}
+
+export function getAverageMockScore(tier) {
+  const filtered = _state.mockScores.filter(s => s.tier === tier);
+  if (!filtered.length) return 0;
+  const sum = filtered.reduce((acc, s) => acc + s.score, 0);
+  return Math.round(sum / filtered.length);
+}
+
+// ── Current Affairs ──
+export function logCurrentAffairs(date) {
+  _state.currentAffairsLog[date] = true;
+  _save(); _emit('change');
+}
+
+export function getCAStreak() {
+  let streak = 0;
+  let d = new Date();
+  while (true) {
+    const key = d.toISOString().split('T')[0];
+    if (_state.currentAffairsLog[key]) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+// ── Exam Date & Countdown ──
+export function getDaysToExam() {
+  const target = new Date(_state.examDate);
+  const now = new Date();
+  const diff = target - now;
+  return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+}
+
+export function setExamDate(dateStr) {
+  _state.examDate = dateStr;
+  _save(); _emit('change');
+}
+
+// ── Subject Goals ──
+export function setSubjectGoals(goals) {
+  _state.subjectGoals = { ..._state.subjectGoals, ...goals };
   _save(); _emit('change');
 }
 
@@ -238,7 +255,7 @@ export function setDailyGoal(n) {
   _save(); _emit('change');
 }
 export function getDailyGoal() {
-  return _state.dailyGoal || 3;
+  return _state.dailyGoal || 4;
 }
 
 // ── Theme ──
@@ -262,7 +279,7 @@ export function exportData() {
   const blob = new Blob([JSON.stringify(_state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `career-os-backup-${_today()}.json`;
+  a.download = `ssc-chakravyuh-backup-${_today()}.json`;
   a.click();
 }
 
@@ -308,20 +325,6 @@ export function getTodayCount() {
 }
 
 // ── Analytics Helpers ──
-export function getBurndownData(months) {
-  const totalTasks = months.reduce((sum, m) =>
-    sum + m.weeks.reduce((s2, w) => s2 + w.tasks.length, 0), 0);
-  const totalDays = 36 * 30; // 3-year roadmap approximate days
-  const startDate = new Date('2025-01-01'); // Roadmap start
-  const today = new Date();
-  const daysPassed = Math.floor((today - startDate) / 86400000);
-
-  const expectedDone = Math.min(totalTasks, Math.round((daysPassed / totalDays) * totalTasks));
-  const actualDone = Object.values(_state.checked).filter(Boolean).length;
-
-  return { totalTasks, expectedDone, actualDone, daysPassed, totalDays };
-}
-
 export function getMonthlyVelocity(months) {
   const s = _state;
   return months.map(m => {

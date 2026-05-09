@@ -1,79 +1,84 @@
-// js/gamification.js — XP, badges, streaks, confetti
+// js/gamification.js — XP, badges, streaks, confetti for SSC Chakravyuh
 
-import { getState, awardBadge, getLevelInfo } from './store.js';
-import { YEAR_GROUPS } from './data.js';
+import { getState, awardBadge, getLevelInfo, getCAStreak } from './store.js';
+import { SUBJECT_GROUPS } from './data.js';
 
 // ── Badge definitions ──
 export const BADGES = [
-  { id:'first_task',    icon:'target', name:'First Step',        desc:'Complete your first task' },
-  { id:'week_done',     icon:'calendar', name:'Week Warrior',      desc:'Complete a full week' },
-  { id:'xp_100',        icon:'zap', name:'Energized',         desc:'Earn 100 XP' },
-  { id:'xp_500',        icon:'flame', name:'On Fire',           desc:'Earn 500 XP' },
-  { id:'xp_1000',       icon:'diamond', name:'Diamond Grinder',   desc:'Earn 1000 XP' },
-  { id:'streak_3',      icon:'star', name:'3-Day Streak',      desc:'3 days in a row' },
-  { id:'streak_7',      icon:'rocket', name:'Weekly Rocket',     desc:'7-day streak' },
-  { id:'streak_30',     icon:'trophy', name:'Iron Discipline',   desc:'30-day streak' },
-  { id:'leet_10',       icon:'terminal', name:'Code Starter',      desc:'Solve 10 LeetCode problems' },
-  { id:'leet_50',       icon:'cpu', name:'Problem Solver',    desc:'Solve 50 LeetCode problems' },
-  { id:'leet_100',      icon:'medal', name:'Centurion',         desc:'Solve 100 LeetCode problems' },
-  { id:'month_done',    icon:'map', name:'Month Mastered',    desc:'Complete a full month' },
-  { id:'internship_1',  icon:'briefcase', name:'Career Hunter',     desc:'Log your first internship application' },
-  { id:'interview_1',   icon:'mic', name:'Mock Master',       desc:'Log your first mock interview' },
-  { id:'level_3',       icon:'wrench', name:'Builder Rank',      desc:'Reach Level 3' },
-  { id:'level_5',       icon:'hard-hat', name:'Architect Rank',    desc:'Reach Level 5' },
-  { id:'year_1',        icon:'graduation-cap', name:'Year One Done',     desc:'Complete Year 1' },
-  { id:'year_2',        icon:'shield-check', name:'Dangerous Level',   desc:'Complete Year 2' },
-  { id:'year_3',        icon:'award', name:'Career OS Mastery',  desc:'Complete all 3 years' },
+  { id: 'first_task',     icon: 'target',       name: 'First Attempt',     desc: 'Complete your first task' },
+  { id: 'week_warrior',   icon: 'calendar',     name: 'Week Warrior',      desc: 'Complete a full study week' },
+  { id: 'xp_100',         icon: 'zap',          name: 'Energized',         desc: 'Earn 100 XP' },
+  { id: 'xp_500',         icon: 'flame',        name: 'On Fire',           desc: 'Earn 500 XP' },
+  { id: 'xp_2000',        icon: 'diamond',      name: 'Diamond Grinder',   desc: 'Earn 2000 XP' },
+  { id: 'streak_3',       icon: 'star',          name: '3-Day Streak',      desc: 'Study 3 days in a row' },
+  { id: 'streak_7',       icon: 'rocket',        name: '7-Day Warrior',     desc: '7-day study streak' },
+  { id: 'streak_30',      icon: 'trophy',        name: 'Iron Discipline',   desc: '30-day streak' },
+  { id: 'mock_first',     icon: 'clipboard',    name: 'First Mock',        desc: 'Complete your first mock test' },
+  { id: 'mock_5',         icon: 'award',         name: 'Mock Veteran',      desc: 'Complete 5 mock tests' },
+  { id: 'mock_90',        icon: 'medal',         name: '90+ Scorer',        desc: 'Score 90%+ on a mock test' },
+  { id: 'ca_7',           icon: 'newspaper',     name: 'News Hawk',         desc: '7-day Current Affairs streak' },
+  { id: 'ca_30',          icon: 'globe',         name: 'CA Champion',       desc: '30-day Current Affairs streak' },
+  { id: 'tier1_done',     icon: 'check-circle',  name: 'Tier 1 Ready',      desc: 'Complete all Tier 1 months' },
+  { id: 'tier2_done',     icon: 'shield-check',  name: 'Tier 2 Conqueror',  desc: 'Complete all Tier 2 months' },
+  { id: 'all_done',       icon: 'graduation-cap', name: 'Chakravyuh Broken', desc: 'Complete the entire 6-month plan' },
+  { id: 'level_3',        icon: 'wrench',        name: 'Qualifier Rank',    desc: 'Reach Level 3' },
+  { id: 'level_5',        icon: 'hard-hat',      name: 'Officer Rank',      desc: 'Reach Level 5' },
 ];
 
 // ── Check & award badges ──
 export function checkBadges(months) {
   const s = getState();
-  const done = Object.values(s.checked).filter(Boolean).length;
+  const doneCount = Object.values(s.checked).filter(Boolean).length;
   const awarded = [];
 
   const give = (id) => { if (awardBadge(id)) awarded.push(id); };
 
-  if (done >= 1)  give('first_task');
-  if (s.xp >= 100)  give('xp_100');
-  if (s.xp >= 500)  give('xp_500');
-  if (s.xp >= 1000) give('xp_1000');
-  if (s.streak >= 3)  give('streak_3');
-  if (s.streak >= 7)  give('streak_7');
-  if (s.streak >= 30) give('streak_30');
-  if (s.leetcodeCount >= 10)  give('leet_10');
-  if (s.leetcodeCount >= 50)  give('leet_50');
-  if (s.leetcodeCount >= 100) give('leet_100');
-  if (s.internships.length >= 1) give('internship_1');
-  if (s.interviews.length >= 1)  give('interview_1');
-  if (s.level >= 3) give('level_3');
-  if (s.level >= 5) give('level_5');
+  if (doneCount >= 1)  give('first_task');
+  if (s.xp >= 100)   give('xp_100');
+  if (s.xp >= 500)   give('xp_500');
+  if (s.xp >= 2000)  give('xp_2000');
+  if (s.streak >= 3)   give('streak_3');
+  if (s.streak >= 7)   give('streak_7');
+  if (s.streak >= 30)  give('streak_30');
+  if (s.level >= 3)  give('level_3');
+  if (s.level >= 5)  give('level_5');
 
-  // Week complete check
+  // Mock test badges
+  if (s.mockScores.length >= 1) give('mock_first');
+  if (s.mockScores.length >= 5) give('mock_5');
+  if (s.mockScores.some(m => (m.score / m.total) >= 0.9)) give('mock_90');
+
+  // CA badges
+  const caStreak = getCAStreak();
+  if (caStreak >= 7) give('ca_7');
+  if (caStreak >= 30) give('ca_30');
+
+  // Plan completion badges
   if (months) {
+    // Week complete check
     months.forEach(m => {
       m.weeks.forEach((w, wi) => {
         const allDone = w.tasks.every((_, ti) => s.checked[`${m.id}_w${wi}_t${ti}`]);
-        if (allDone) give('week_done');
+        if (allDone) give('week_warrior');
       });
     });
-    // Month complete
-    months.forEach(m => {
-      const allDone = m.weeks.every((w, wi) =>
-        w.tasks.every((_, ti) => s.checked[`${m.id}_w${wi}_t${ti}`])
-      );
-      if (allDone) give('month_done');
-    });
-    
-    // Dynamic Year complete check
-    YEAR_GROUPS.forEach((yg, idx) => {
-      const yearMonths = months.filter(m => yg.ids.includes(m.id));
-      if (!yearMonths.length) return;
-      const allYearDone = yearMonths.every(m => m.weeks.every((w, wi) =>
-        w.tasks.every((_, ti) => s.checked[`${m.id}_w${wi}_t${ti}`])
-      ));
-      if (allYearDone) give(`year_${idx+1}`);
-    });
+
+    // Tier 1 complete
+    const t1Months = months.filter(m => SUBJECT_GROUPS[0].ids.includes(m.id));
+    const t1Done = t1Months.every(m => m.weeks.every((w, wi) => 
+      w.tasks.every((_, ti) => s.checked[`${m.id}_w${wi}_t${ti}`])
+    ));
+    if (t1Done && t1Months.length > 0) give('tier1_done');
+
+    // Tier 2 complete
+    const t2Months = months.filter(m => SUBJECT_GROUPS[1].ids.includes(m.id));
+    const t2Done = t2Months.every(m => m.weeks.every((w, wi) => 
+      w.tasks.every((_, ti) => s.checked[`${m.id}_w${wi}_t${ti}`])
+    ));
+    if (t2Done && t2Months.length > 0) give('tier2_done');
+
+    // All done
+    if (t1Done && t2Done && months.length > 0) give('all_done');
   }
 
   return awarded;
@@ -104,28 +109,32 @@ export function getSmartSuggestion(months) {
   });
 
   const TIPS = {
-    dsa: 'DSA consistency is lagging. Focus: Arrays & Binary Search revision.',
-    python: 'Python needs attention. Pick up from where you left off.',
-    english: 'English practice builds compounding returns. Do 10 min today.',
-    math: 'Math foundations matter for ML. Squeeze in one Khan Academy session.',
-    projects: 'Project work shows discipline. Spend 30 min on your rebuild.',
-    interview: 'Interview prep is overdue. Do one mock answer today.',
-    system: 'System Design is critical for high-tier roles. Read a chapter today.',
+    quant: 'Arithmetic is the backbone of CHSL Quant. 45 minutes today could save you 8 marks.',
+    reasoning: 'Non-verbal reasoning is all about practice. Spend 30 min on patterns today.',
+    english: 'Grammar rules are finite but easy to forget. Quick 20 min review?',
+    ga: 'Current Affairs compounds daily. Read today\'s news for 20 minutes.',
+    computer: 'Computer proficiency is an easy Tier 2 win. Don\'t leave it for the last day.'
   };
 
   if (weakest && weakPct < 80) {
     return { type: 'weak_skill', skill: weakest, pct: Math.round(weakPct), msg: TIPS[weakest] || 'Keep pushing forward.' };
   }
 
-  // Streak encouragement
-  if (s.streak === 0) return { type: 'streak', msg: 'Start your streak today — complete any one task.' };
-  if (s.streak >= 7)  return { type: 'streak', msg: `🔥 ${s.streak}-day streak! You're unstoppable.` };
+  // Current Affairs reminder
+  const today = new Date().toISOString().split('T')[0];
+  if (!s.currentAffairsLog[today]) {
+    return { type: 'ca', msg: 'Today\'s Current Affairs not logged yet — 20 minutes could be the difference.' };
+  }
 
-  return { type: 'general', msg: 'Stay consistent. Every task is an investment in your future.' };
+  // Streak encouragement
+  if (s.streak === 0) return { type: 'streak', msg: 'Break the inertia — start your study streak today.' };
+  if (s.streak >= 7)  return { type: 'streak', msg: `🔥 ${s.streak}-day warrior! The Selection List is getting closer.` };
+
+  return { type: 'general', msg: 'Stay consistent. The rank list has your name if you keep moving.' };
 }
 
 // ── Today's suggested tasks ──
-export function getTodayTasks(months, count = 3) {
+export function getTodayTasks(months, count = 4) {
   const s = getState();
   const pending = [];
 
@@ -182,7 +191,7 @@ export function launchConfetti() {
   canvas.width  = window.innerWidth;
   canvas.height = window.innerHeight;
 
-  const COLORS = ['#7c5cfc','#10d9a0','#f59e0b','#ec4899','#60a8f8','#f87171'];
+  const COLORS = ['#E8621A','#1079D9','#45a049','#f59e0b','#ec4899'];
   const pieces = Array.from({ length: 80 }, () => ({
     x: Math.random() * canvas.width,
     y: -20,
@@ -222,7 +231,7 @@ export function showToast(msg, icon = 'info', duration = 3000) {
   if (!container) return;
   const el = document.createElement('div');
   el.className = 'toast';
-  const iconHtml = icon.length > 3 || ['cpu','zap','map','mic','briefcase','calendar','target','flame','award','settings','trending-up','star','rocket','trophy','terminal','medal','graduation-cap','wrench','hard-hat','diamond','shield-check'].includes(icon) 
+  const iconHtml = icon.length > 3 || ['cpu','zap','map','mic','briefcase','calendar','target','flame','award','settings','trending-up','star','rocket','trophy','terminal','medal','graduation-cap','wrench','hard-hat','diamond','shield-check', 'check-circle', 'newspaper', 'globe', 'clipboard-check', 'clipboard'].includes(icon) 
     ? `<i data-lucide="${icon}"></i>` 
     : icon;
   el.innerHTML = `<span class="toast-icon">${iconHtml}</span><span>${msg}</span>`;

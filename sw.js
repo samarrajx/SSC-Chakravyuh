@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-eng-os-v2';
+const CACHE_NAME = 'ssc-chakravyuh-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -16,12 +16,11 @@ const ASSETS = [
   './js/router.js',
   
   './js/views/dashboard.js',
-  './js/views/roadmap.js',
+  './js/views/planner.js',
   './js/views/analytics.js',
   './js/views/focus.js',
   './js/views/heatmap.js',
-  './js/views/internships.js',
-  './js/views/interviews.js',
+  './js/views/mocktest.js',
   './js/views/settings.js',
   './assets/icon-192.png',
   './assets/icon-512.png'

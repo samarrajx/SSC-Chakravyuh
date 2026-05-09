@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>AI Engineer OS</title>
+  <title>SSC Chakravyuh</title>
   
   <!-- PWA Metadata -->
-  <meta name="theme-color" content="#0a0a0f">
+  <meta name="theme-color" content="#E8621A">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="AI Eng OS">
+  <meta name="apple-mobile-web-app-title" content="Chakravyuh">
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="icon" href="data:,">
@@ -177,11 +177,11 @@
   <!-- Desktop Sidebar -->
   <nav class="sidebar">
     <div class="brand">
-      <div class="brand-icon"><i data-lucide="cpu"></i></div>
+      <div class="brand-icon"><i data-lucide="zap"></i></div>
       <div style="display:flex;flex-direction:column;">
-        <span>AI Eng OS</span>
+        <span>SSC Chakravyuh</span>
         <div style="font-size:10px;font-weight:700;color:var(--primary);margin-top:2px;letter-spacing:0.05em;text-transform:uppercase;">
-          Level <span id="sidebar-lvl">1</span> • <span id="sidebar-xp">0</span> XP
+          Rank <span id="sidebar-lvl">1</span> • <span id="sidebar-xp">0</span> XP
         </div>
       </div>
     </div>
@@ -189,8 +189,8 @@
       <a href="#dashboard" class="nav-item active" data-route="dashboard">
         <i data-lucide="layout-dashboard"></i> <span>Dashboard</span>
       </a>
-      <a href="#roadmap" class="nav-item" data-route="roadmap">
-        <i data-lucide="map"></i> <span>Roadmap</span>
+      <a href="#planner" class="nav-item" data-route="planner">
+        <i data-lucide="map"></i> <span>Planner</span>
       </a>
       <a href="#focus" class="nav-item" data-route="focus">
         <i data-lucide="target"></i> <span>Focus</span>
@@ -201,11 +201,8 @@
       <a href="#heatmap" class="nav-item" data-route="heatmap">
         <i data-lucide="calendar"></i> <span>Heatmap</span>
       </a>
-      <a href="#internships" class="nav-item" data-route="internships">
-        <i data-lucide="briefcase"></i> <span>Internships</span>
-      </a>
-      <a href="#interviews" class="nav-item" data-route="interviews">
-        <i data-lucide="mic"></i> <span>Interviews</span>
+      <a href="#mocktest" class="nav-item" data-route="mocktest">
+        <i data-lucide="clipboard-check"></i> <span>Mock Tests</span>
       </a>
       <a href="#settings" class="nav-item" data-route="settings">
         <i data-lucide="settings"></i> <span>Settings</span>
@@ -216,11 +213,11 @@
   <!-- Mobile Top Header -->
   <header class="mobile-header">
     <div class="brand">
-      <div class="brand-icon" style="width:28px;height:28px;font-size:14px;"><i data-lucide="cpu" style="width:16px;height:16px;"></i></div>
-      <span>AI Eng OS</span>
+      <div class="brand-icon" style="width:28px;height:28px;font-size:14px;"><i data-lucide="zap" style="width:16px;height:16px;"></i></div>
+      <span>SSC Chakravyuh</span>
     </div>
     <div class="profile-pill">
-      Lvl <span id="hdr-lvl">1</span> • <span id="hdr-xp">0</span> XP
+      Rank <span id="hdr-lvl">1</span> • <span id="hdr-xp">0</span> XP
     </div>
   </header>
 
@@ -229,7 +226,7 @@
     <div id="app" class="anim-fade-in">
       <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:60vh; text-align:center; padding:var(--s12); opacity:0.6;">
         <div style="font-size:48px; margin-bottom:var(--s4);"><i data-lucide="loader-2" class="spin" style="width:48px;height:48px;"></i></div>
-        <h2 style="margin-bottom:var(--s2);">Initializing Career OS...</h2>
+        <h2 style="margin-bottom:var(--s2);">Initializing SSC Chakravyuh...</h2>
         <p style="max-width:400px; font-size:14px; line-height:1.6;">
           If this screen persists, please run the app using a local server (e.g., <b>VS Code Live Server</b> or <code>npx serve</code>). 
           Modern browsers block security-sensitive features like JS Modules when opening files directly via <code>file://</code>.
@@ -244,7 +241,7 @@
       <i data-lucide="layout-dashboard"></i>
       <span>Home</span>
     </a>
-    <a href="#roadmap" class="bnav-item" data-route="roadmap">
+    <a href="#planner" class="bnav-item" data-route="planner">
       <i data-lucide="map"></i>
       <span>Plan</span>
     </a>
@@ -252,9 +249,9 @@
       <i data-lucide="target"></i>
       <span>Focus</span>
     </a>
-    <a href="#internships" class="bnav-item" data-route="internships">
-      <i data-lucide="briefcase"></i>
-      <span>Careers</span>
+    <a href="#mocktest" class="bnav-item" data-route="mocktest">
+      <i data-lucide="clipboard-check"></i>
+      <span>Mocks</span>
     </a>
     <!-- NEW: More button — opens the slide-up sheet -->
     <button class="bnav-item bnav-more-btn" id="bnav-more-btn" type="button">
@@ -299,13 +296,13 @@
         <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--tx-3);margin-left:auto;"></i>
       </a>
 
-      <a href="#interviews" class="more-sheet-row" data-route="interviews">
+      <a href="#mocktest" class="more-sheet-row" data-route="mocktest">
         <div class="more-sheet-icon" style="background:rgba(236,72,153,0.14);">
-          <i data-lucide="mic" style="color:#EC4899;width:20px;height:20px;"></i>
+          <i data-lucide="clipboard-check" style="color:#EC4899;width:20px;height:20px;"></i>
         </div>
         <div class="more-sheet-info">
-          <div class="more-sheet-row-label">Interviews</div>
-          <div class="more-sheet-row-sub">Mock session logs &amp; confidence</div>
+          <div class="more-sheet-row-label">Mock Tests</div>
+          <div class="more-sheet-row-sub">Practice scores &amp; analysis</div>
         </div>
         <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--tx-3);margin-left:auto;"></i>
       </a>
@@ -370,7 +367,7 @@
       // Set initial active state
       (function setInitialActive() {
         const hash = window.location.hash.slice(1) || 'dashboard';
-        const sheetRoutes = ['analytics', 'heatmap', 'interviews', 'settings'];
+        const sheetRoutes = ['analytics', 'heatmap', 'mocktest', 'settings'];
         if (sheetRoutes.includes(hash)) {
           moreBtn.classList.add('active');
         }
@@ -422,7 +419,7 @@
         const hash = window.location.hash.slice(1);
 
         // Update More button active state: active if current route is one of the sheet routes
-        const sheetRoutes = ['analytics', 'heatmap', 'interviews', 'settings'];
+        const sheetRoutes = ['analytics', 'heatmap', 'mocktest', 'settings'];
         if (sheetRoutes.includes(hash)) {
           moreBtn.classList.add('active');
         } else {

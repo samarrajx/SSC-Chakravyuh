@@ -122,12 +122,11 @@
   padding: 2px 8px;
   border-radius: var(--r-full);
 }
-.skill-python   { background: var(--s-py-bg); color: var(--s-py-tx); }
-.skill-dsa      { background: var(--s-ds-bg); color: var(--s-ds-tx); }
-.skill-english  { background: var(--s-en-bg); color: var(--s-en-tx); }
-.skill-math     { background: var(--s-ma-bg); color: var(--s-ma-tx); }
-.skill-projects { background: var(--s-pr-bg); color: var(--s-pr-tx); }
-.skill-interview{ background: var(--s-in-bg); color: var(--s-in-tx); }
+.skill-quant     { background: var(--s-qu-bg); color: var(--s-qu-tx); }
+.skill-reasoning { background: var(--s-re-bg); color: var(--s-re-tx); }
+.skill-english   { background: var(--s-en-bg); color: var(--s-en-tx); }
+.skill-ga        { background: var(--s-ga-bg); color: var(--s-ga-tx); }
+.skill-computer  { background: var(--s-co-bg); color: var(--s-co-tx); }
 
 /* ── Progress bar ── */
 .prog-wrap {

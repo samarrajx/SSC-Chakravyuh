@@ -1,43 +1,35 @@
+// js/app.js — Application Entry Point for SSC Chakravyuh
+
 import { initStore, getState } from './store.js';
 import { ROADMAP_DATA } from './data.js';
 import { initRouter } from './router.js';
 
 // Views
 import * as DashboardView from './views/dashboard.js';
-import * as RoadmapView from './views/roadmap.js';
+import * as PlannerView from './views/planner.js';
 import * as AnalyticsView from './views/analytics.js';
 import * as FocusView from './views/focus.js';
 import * as HeatmapView from './views/heatmap.js';
-import * as InternshipsView from './views/internships.js';
-import * as InterviewsView from './views/interviews.js';
+import * as MocktestView from './views/mocktest.js';
 import * as SettingsView from './views/settings.js';
 
 const routes = {
   'dashboard': DashboardView,
-  'roadmap': RoadmapView,
+  'planner':   PlannerView,
   'analytics': AnalyticsView,
-  'focus': FocusView,
-  'heatmap': HeatmapView,
-  'internships': InternshipsView,
-  'interviews': InterviewsView,
-  'settings': SettingsView
+  'focus':     FocusView,
+  'heatmap':   HeatmapView,
+  'mocktest':  MocktestView,
+  'settings':  SettingsView
 };
 
 function init() {
-  // 1. Initialize State
   initStore();
   const state = getState();
-
-  // 2. Set Theme
   document.documentElement.setAttribute('data-theme', state.theme);
-
-  // 3. Initialize Router
   initRouter(routes, ROADMAP_DATA);
-
-  // 4. Update Header Profile
   updateHeader(state);
 
-  // 5. Register Service Worker for PWA
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js')
       .then(() => console.log('Service Worker Registered'))
@@ -52,7 +44,7 @@ function updateHeader(state) {
   xpEls.forEach(el => el.textContent = state.xp.toLocaleString());
 }
 
-// Global update hook
+// Global update hooks
 ['store:change', 'store:task-complete', 'store:task-uncomplete'].forEach(ev => {
   window.addEventListener(ev, () => updateHeader(getState()));
 });
@@ -65,24 +57,24 @@ window.addEventListener('store:level-up', (e) => {
     window._openModal(`
       <div class="modal text-center" style="padding:var(--s10);">
         <div style="font-size:64px; margin-bottom:var(--s4);">🎉</div>
-        <div class="modal-title" style="font-size:28px; margin-bottom:var(--s2);">Level Up!</div>
+        <div class="modal-title" style="font-size:28px; margin-bottom:var(--s2);">Rank Up!</div>
         <div style="font-size:18px; color:var(--primary); font-weight:800; text-transform:uppercase; letter-spacing:2px; margin-bottom:var(--s6);">
-          RANK: ${title}
+          NEW RANK: ${title}
         </div>
         <p style="color:var(--tx-2); line-height:1.6; margin-bottom:var(--s8);">
-          Congratulations Samar! You've reached <b>Level ${level}</b>. Your expertise in AI Engineering is growing.
+          Congratulations Samar! You've reached <b>Level ${level}</b>. Your mastery of the SSC syllabus is deepening.
         </p>
-        <button class="btn btn-primary" onclick="window._closeModal()" style="width:100%; justify-content:center;">Continue Journey</button>
+        <button class="btn btn-primary" onclick="window._closeModal()" style="width:100%; justify-content:center;">Continue Study</button>
       </div>
     `);
   });
 });
 
 // Badge Notification
-window.addEventListener('store:badge-awarded', (e) => {
-  const { badgeId } = e.detail;
+window.addEventListener('store:badge', (e) => {
+  const { id } = e.detail;
   import('./gamification.js').then(m => {
-    const badge = m.getBadgeById(badgeId);
+    const badge = m.getBadgeById(id);
     if (badge) {
       m.showToast(`New Badge: ${badge.name}`, badge.icon);
     }
@@ -94,7 +86,6 @@ let deferredPrompt;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  // Notify views that install is available
   window.dispatchEvent(new CustomEvent('pwa:install-available'));
 });
 
@@ -111,12 +102,8 @@ window._openModal = (html) => {
   overlay.innerHTML = html;
   document.body.appendChild(overlay);
   
-  // Close on backdrop click
-  overlay.addEventListener('click', (e) => { 
-    if (e.target === overlay) window._closeModal(); 
-  });
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) window._closeModal(); });
   
-  // Close on Escape key
   const escHandler = (e) => {
     if (e.key === 'Escape') {
       window._closeModal();
@@ -125,7 +112,6 @@ window._openModal = (html) => {
   };
   document.addEventListener('keydown', escHandler);
 
-  // Focus first input
   setTimeout(() => {
     const firstInput = overlay.querySelector('input:not([type="hidden"]), select, textarea');
     if (firstInput) firstInput.focus();

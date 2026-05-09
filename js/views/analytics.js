@@ -1,8 +1,6 @@
-// js/views/analytics.js — Charts and stats
+// js/views/analytics.js — Charts and stats for SSC Chakravyuh
 
-import { getState, getSkillStats, getWeeklyData, getBurndownData, getMonthlyVelocity } from '../store.js';
-
-// ── Generic Chart Helpers ──
+import { getState, getSkillStats, getWeeklyData, getMonthlyVelocity } from '../store.js';
 
 function setupCanvas(id) {
   const canvas = document.getElementById(id);
@@ -16,7 +14,7 @@ function setupCanvas(id) {
   return { ctx, w: rect.width, h: rect.height };
 }
 
-function drawBarChart(canvasId, data, colorStart = '#7c5cfc', colorEnd = '#10d9a0') {
+function drawBarChart(canvasId, data, colorStart = '#E8621A', colorEnd = '#F59E0B') {
   const res = setupCanvas(canvasId);
   if (!res) return;
   const { ctx, w, h } = res;
@@ -65,7 +63,6 @@ function drawLineChart(canvasId, actualData, expectedData, labels) {
 
   ctx.clearRect(0, 0, w, h);
 
-  // Axes
   ctx.strokeStyle = 'var(--surface-3)';
   ctx.beginPath();
   ctx.moveTo(pad, pad);
@@ -74,12 +71,13 @@ function drawLineChart(canvasId, actualData, expectedData, labels) {
   ctx.stroke();
 
   function drawLine(data, color, dashed = false) {
+    if (!data.length) return;
     ctx.strokeStyle = color;
     ctx.setLineDash(dashed ? [5, 5] : []);
     ctx.lineWidth = 2;
     ctx.beginPath();
     data.forEach((v, i) => {
-      const x = pad + (i / (data.length - 1)) * chartW;
+      const x = pad + (i / Math.max(1, data.length - 1)) * chartW;
       const y = pad + chartH - (v / maxVal) * chartH;
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
@@ -87,11 +85,8 @@ function drawLineChart(canvasId, actualData, expectedData, labels) {
     ctx.stroke();
   }
 
-  // Draw Expected (dashed)
-  drawLine(expectedData, 'rgba(255,255,255,0.1)', true);
-  // Draw Actual
+  if (expectedData.length) drawLine(expectedData, 'rgba(232, 98, 26, 0.2)', true);
   drawLine(actualData, 'var(--primary)');
-  
   ctx.setLineDash([]);
 }
 
@@ -104,10 +99,10 @@ function drawRadarChart(canvasId, skillStats) {
   const cy = h / 2;
   const radius = Math.min(cx, cy) - 45;
 
-  const labels = Object.keys(skillStats);
+  const labels = ['quant', 'reasoning', 'english', 'ga', 'computer'];
   const values = labels.map(l => {
     const s = skillStats[l];
-    return s.total ? s.done / s.total : 0;
+    return s ? (s.total ? s.done / s.total : 0) : 0;
   });
 
   const numPoints = labels.length;
@@ -115,7 +110,6 @@ function drawRadarChart(canvasId, skillStats) {
 
   ctx.clearRect(0, 0, w, h);
 
-  // Background web
   ctx.strokeStyle = 'var(--surface-3)';
   ctx.lineWidth = 1;
   for (let level = 1; level <= 5; level++) {
@@ -131,7 +125,6 @@ function drawRadarChart(canvasId, skillStats) {
     ctx.stroke();
   }
 
-  // Data shape
   ctx.beginPath();
   values.forEach((v, i) => {
     const r = radius * Math.max(0.05, v);
@@ -141,13 +134,12 @@ function drawRadarChart(canvasId, skillStats) {
     else ctx.lineTo(x, y);
   });
   ctx.closePath();
-  ctx.fillStyle = 'rgba(124, 92, 252, 0.2)';
+  ctx.fillStyle = 'rgba(232, 98, 26, 0.2)';
   ctx.fill();
   ctx.strokeStyle = 'var(--primary)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Labels
   ctx.fillStyle = 'var(--tx-2)';
   ctx.font = '10px Inter';
   ctx.textAlign = 'center';
@@ -163,42 +155,29 @@ export function render(months) {
   return `
 <div class="view-analytics anim-stagger">
   <div class="page-header" style="margin-bottom:var(--s8);">
-    <div class="page-title"><i data-lucide="trending-up" style="width:24px;height:24px;margin-right:8px;vertical-align:text-bottom;"></i> Analytics Dashboard</div>
-    <div class="page-subtitle">Visualizing your growth and curriculum progression.</div>
+    <div class="page-title"><i data-lucide="trending-up" style="width:24px;height:24px;margin-right:8px;vertical-align:text-bottom;"></i> Strategy Insights</div>
+    <div class="page-subtitle">Visualizing your path to breaking the SSC Chakravyuh.</div>
   </div>
 
   <div class="grid-2">
-    <!-- Weekly Activity -->
     <div class="card">
       <div class="section-head"><div class="section-title">Weekly Intensity</div></div>
       <canvas id="chart-weekly" style="width:100%;height:200px;"></canvas>
     </div>
 
-    <!-- Skill Balance -->
     <div class="card">
-      <div class="section-head"><div class="section-title">Skill Mastery Radar</div></div>
+      <div class="section-head"><div class="section-title">Subject Balance</div></div>
       <canvas id="chart-radar" style="width:100%;height:200px;"></canvas>
     </div>
 
-    <!-- Burndown -->
     <div class="card">
-      <div class="section-head">
-        <div class="section-title">Roadmap Burndown</div>
-        <div style="font-size:11px; color:var(--tx-3);">Expected vs. Actual</div>
-      </div>
-      <canvas id="chart-burndown" style="width:100%;height:200px;"></canvas>
+      <div class="section-head"><div class="section-title">Mock Performance (Tier 1)</div></div>
+      <canvas id="chart-mock" style="width:100%;height:200px;"></canvas>
     </div>
 
-    <!-- Monthly Velocity -->
     <div class="card">
-      <div class="section-head"><div class="section-title">Monthly Completion (%)</div></div>
+      <div class="section-head"><div class="section-title">Course Velocity (%)</div></div>
       <canvas id="chart-velocity" style="width:100%;height:200px;"></canvas>
-    </div>
-
-    <!-- LeetCode Growth -->
-    <div class="card" style="grid-column: 1 / -1;">
-      <div class="section-head"><div class="section-title">LeetCode Cumulative Growth</div></div>
-      <canvas id="chart-leetcode" style="width:100%;height:200px;"></canvas>
     </div>
   </div>
 </div>`;
@@ -206,27 +185,14 @@ export function render(months) {
 
 export function mount(months) {
   setTimeout(() => {
-    // 1. Weekly Activity
     drawBarChart('chart-weekly', getWeeklyData(12));
-
-    // 2. Skill Radar
     drawRadarChart('chart-radar', getSkillStats(months));
+    
+    const mockScores = getState().mockScores.filter(m => m.tier === 'Tier 1').map(m => m.score);
+    drawLineChart('chart-mock', mockScores, [], []);
 
-    // 3. Burndown
-    const burn = getBurndownData(months);
-    // Create interpolation for actual progress over time is hard with current store, 
-    // so we just show two points: [0, todayActual] vs [0, todayExpected]
-    // Or just show total vs done. Let's do a simple 2-point line for now.
-    drawLineChart('chart-burndown', [0, burn.actualDone], [0, burn.expectedDone], ['Start', 'Now']);
-
-    // 4. Monthly Velocity
-    const velocityData = getMonthlyVelocity(months).slice(0, 12).map(v => ({ count: v.pct }));
+    const velocityData = getMonthlyVelocity(months).map(v => ({ count: v.pct }));
     drawBarChart('chart-velocity', velocityData, '#10d9a0', '#0ea5e9');
-
-    // 5. LeetCode Growth
-    const lcLog = getState().leetcodeLog || [];
-    const lcData = lcLog.length ? lcLog.map(l => l.count) : [0, 0];
-    drawLineChart('chart-leetcode', lcData, lcData.map((_, i) => (i/lcData.length) * (lcData[lcData.length-1] || 100)), []);
 
     if (window.lucide) window.lucide.createIcons();
   }, 100);

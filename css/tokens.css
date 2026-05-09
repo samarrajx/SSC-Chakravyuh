@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
 
 /* ═══════════════════════════════════════════
-   CAREER OS — DESIGN TOKENS
+   SSC CHAKRAVYUH — DESIGN TOKENS
    ═══════════════════════════════════════════ */
 
 :root {
@@ -17,14 +17,14 @@
   --border-2:    rgba(255,255,255,0.13);
   --border-3:    rgba(255,255,255,0.20);
 
-  /* Primary — violet */
-  --primary:     hsl(252, 82%, 65%);
-  --primary-dim: hsla(252, 82%, 65%, 0.14);
-  --primary-glow:hsla(252, 82%, 65%, 0.35);
+  /* Primary — Saffron-orange */
+  --primary:     hsl(28, 95%, 55%);
+  --primary-dim: hsla(28, 95%, 55%, 0.14);
+  --primary-glow:hsla(28, 95%, 55%, 0.35);
 
-  /* Accent — emerald */
-  --accent:      hsl(162, 76%, 48%);
-  --accent-dim:  hsla(162, 76%, 48%, 0.14);
+  /* Accent — Navy-blue */
+  --accent:      hsl(220, 80%, 52%);
+  --accent-dim:  hsla(220, 80%, 52%, 0.14);
 
   /* Semantic */
   --amber:       hsl(38, 95%, 58%);
@@ -33,8 +33,8 @@
   --rose-dim:    hsla(355, 80%, 62%, 0.14);
   --sky:         hsl(200, 88%, 60%);
   --sky-dim:     hsla(200, 88%, 60%, 0.14);
-  --green:       hsl(142, 71%, 50%);
-  --green-dim:   hsla(142, 71%, 50%, 0.14);
+  --green:       hsl(142, 71%, 45%);
+  --green-dim:   hsla(142, 71%, 45%, 0.14);
 
   /* Text */
   --tx:   hsl(220, 16%, 94%);
@@ -42,13 +42,11 @@
   --tx-3: hsl(220, 8%,  44%);
 
   /* Skill palette — dark mode */
-  --s-py-bg:  #111d2e; --s-py-tx:  #60a8f8; --s-py-pr: #3b82f6;
-  --s-ds-bg:  #2a1010; --s-ds-tx:  #f87171; --s-ds-pr: #ef4444;
+  --s-qu-bg:  #271c08; --s-qu-tx:  #fbbf24; --s-qu-pr: #f59e0b;
+  --s-re-bg:  #18143a; --s-re-tx:  #a78bfa; --s-re-pr: #8b5cf6;
   --s-en-bg:  #0f2318; --s-en-tx:  #4ade80; --s-en-pr: #22c55e;
-  --s-ma-bg:  #271c08; --s-ma-tx:  #fbbf24; --s-ma-pr: #f59e0b;
-  --s-pr-bg:  #18143a; --s-pr-tx:  #a78bfa; --s-pr-pr: #8b5cf6;
-  --s-in-bg:  #2a1020; --s-in-tx:  #f472b6; --s-in-pr: #ec4899;
-  --s-sy-bg:  #082f49; --s-sy-tx:  #38bdf8; --s-sy-pr: #0ea5e9;
+  --s-ga-bg:  #082f49; --s-ga-tx:  #38bdf8; --s-ga-pr: #0ea5e9;
+  --s-co-bg:  #2a1020; --s-co-tx:  #f472b6; --s-co-pr: #ec4899;
 
   /* Glassmorphism */
   --glass-bg:  rgba(255,255,255,0.04);
@@ -104,13 +102,11 @@
   --tx-3: hsl(220, 8%,  58%);
   --glass-bg: rgba(255,255,255,0.75);
   --glass-bd: rgba(0,0,0,0.08);
-  --s-py-bg:#dbeafe; --s-py-tx:#1d4ed8; --s-py-pr:#2563eb;
-  --s-ds-bg:#fee2e2; --s-ds-tx:#dc2626; --s-ds-pr:#ef4444;
+  --s-qu-bg:#fef3c7; --s-qu-tx:#b45309; --s-qu-pr:#d97706;
+  --s-re-bg:#ede9fe; --s-re-tx:#6d28d9; --s-re-pr:#7c3aed;
   --s-en-bg:#dcfce7; --s-en-tx:#15803d; --s-en-pr:#16a34a;
-  --s-ma-bg:#fef3c7; --s-ma-tx:#b45309; --s-ma-pr:#d97706;
-  --s-pr-bg:#ede9fe; --s-pr-tx:#6d28d9; --s-pr-pr:#7c3aed;
-  --s-in-bg:#fce7f3; --s-in-tx:#be185d; --s-in-pr:#db2777;
-  --s-sy-bg:#e0f2f1; --s-sy-tx:#00796b; --s-sy-pr:#009688;
+  --s-ga-bg:#e0f2f1; --s-ga-tx:#00796b; --s-ga-pr:#009688;
+  --s-co-bg:#fce7f3; --s-co-tx:#be185d; --s-co-pr:#db2777;
 }
 
 /* ── Reset ── */
